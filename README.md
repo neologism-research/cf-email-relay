@@ -1,6 +1,20 @@
-# email-relay
+<p align="center">
+  <img src="./assets/banner.svg" alt="email-relay banner" width="100%" />
+</p>
 
-A tiny, zero-runtime-dependency **Cloudflare Worker** transactional email relay with a **D1-backed Admin UI**, built on Cloudflare's native **Email Sending** binding.
+<p align="center">
+  <a href="https://github.com/neologism-research/email-relay/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-F6821F?style=flat&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers + D1" />
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/dependencies-0-22C55E?style=flat" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/gzip-~6.5%20KiB-64748B?style=flat" alt="~6.5 KiB gzip" />
+</p>
+
+<p align="center">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/neologism-research/email-relay">
+    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" />
+  </a>
+</p>
 
 Deploy one Worker to serve transactional email for all of your apps and onboarded domains — with per-app API tokens, sender allowlists, delivery logs, signed bounce/complaint webhooks, and **only a single Worker secret (`ADMIN_TOKEN`)**.
 
@@ -35,6 +49,17 @@ Cloudflare Email Events Queue ──▶ queue() handler ──▶ Signed HMAC-SH
 
 ## Quick Start
 
+### Option A — 1-Click Deploy
+
+Click **Deploy to Cloudflare** above. Cloudflare automatically forks the repo, provisions a new D1 database, runs `migrations/0001_init.sql`, and deploys the Worker.
+
+After deploy:
+1. Add the `ADMIN_TOKEN` secret in **Workers & Pages → email-relay → Settings → Variables and Secrets**.
+2. Onboard your sending domain(s) under **Compute → Email Service → Email Sending**.
+3. Open your Worker URL, sign in with `ADMIN_TOKEN`, create a client, and copy its `.env` snippet.
+
+### Option B — CLI Deploy
+
 1. **Clone and install:**
    ```bash
    git clone https://github.com/neologism-research/email-relay.git
@@ -42,25 +67,20 @@ Cloudflare Email Events Queue ──▶ queue() handler ──▶ Signed HMAC-SH
    bun install
    ```
 
-2. **Configure Wrangler & create the D1 database:**
+2. **Create your D1 database & local Wrangler config:**
    ```bash
-   cp wrangler.example.jsonc wrangler.jsonc
+   cp wrangler.jsonc wrangler.local.jsonc
    bunx wrangler login
    bunx wrangler d1 create email-relay-db
    ```
-   Paste the returned `database_id` into `wrangler.jsonc` (`wrangler.jsonc` is gitignored so your IDs and custom domain stay out of version control).
-
-   *(Optional)* To bind a custom domain, uncomment `routes` in `wrangler.jsonc` and set `"workers_dev": false`.
+   Paste the returned `database_id` (and optional custom domain `routes`) into `wrangler.local.jsonc` (`wrangler.local.jsonc` is gitignored so your IDs stay private).
 
 3. **Apply the D1 migration, set `ADMIN_TOKEN`, and deploy:**
    ```bash
-   bunx wrangler d1 migrations apply email-relay-db --remote
-   bunx wrangler secret put ADMIN_TOKEN
-   bun run deploy
+   bunx wrangler d1 migrations apply email-relay-db --remote -c wrangler.local.jsonc
+   bunx wrangler secret put ADMIN_TOKEN -c wrangler.local.jsonc
+   bun run deploy:local
    ```
-
-4. **Create your first client:**
-   Open your Worker URL in a browser, sign in with `ADMIN_TOKEN`, add a client (e.g., `my-app` with `noreply@example.com, *@example.com`), and click **Copy `.env` snippet**.
 
 ## HTTP API
 
