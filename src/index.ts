@@ -1,7 +1,16 @@
 import { handleAdminRequest } from "./admin";
 import { extractBearerToken, isFromAllowed } from "./auth";
 import { findEnabledClientByToken, listClients, recordSendLog } from "./db";
-import type { EmailEventMessage, Env } from "./types";
+import type {
+  CloudflareEmailAddress,
+  EmailAddress,
+  EmailEventMessage,
+  Env,
+} from "./types";
+
+function toCloudflareAddress(addr: EmailAddress): CloudflareEmailAddress {
+  return addr.name ? { email: addr.email, name: addr.name } : addr.email;
+}
 import { validateSendPayload } from "./validation";
 import { findClientForEvent, forwardEmailEvent } from "./webhook";
 
@@ -88,11 +97,11 @@ export async function handleFetch(request: Request, env: Env): Promise<Response>
 
     try {
       const result = await env.EMAIL.send({
-        from: payload.from,
-        to: payload.to,
-        cc: payload.cc,
-        bcc: payload.bcc,
-        replyTo: payload.replyTo,
+        from: toCloudflareAddress(payload.from),
+        to: payload.to.map(toCloudflareAddress),
+        cc: payload.cc?.map(toCloudflareAddress),
+        bcc: payload.bcc?.map(toCloudflareAddress),
+        replyTo: payload.replyTo ? toCloudflareAddress(payload.replyTo) : undefined,
         subject: payload.subject,
         text: payload.text,
         html: payload.html,

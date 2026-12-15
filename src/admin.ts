@@ -202,8 +202,8 @@ export async function handleAdminRequest(request: Request, env: Env): Promise<Re
 
     try {
       const result = await env.EMAIL.send({
-        from: { email: from, name: client.name },
-        to: [{ email: to }],
+        from: client.name ? { email: from, name: client.name } : from,
+        to: [to],
         subject,
         text,
       });

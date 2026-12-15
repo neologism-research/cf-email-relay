@@ -25,12 +25,14 @@ export interface SendEmailPayload {
   idempotencyKey?: string;
 }
 
+export type CloudflareEmailAddress = string | { email: string; name: string };
+
 export interface CloudflareSendEmailMessage {
-  from: EmailAddress;
-  to: EmailAddress[];
-  cc?: EmailAddress[];
-  bcc?: EmailAddress[];
-  replyTo?: EmailAddress;
+  from: CloudflareEmailAddress;
+  to: CloudflareEmailAddress[];
+  cc?: CloudflareEmailAddress[];
+  bcc?: CloudflareEmailAddress[];
+  replyTo?: CloudflareEmailAddress;
   subject: string;
   text?: string;
   html?: string;
