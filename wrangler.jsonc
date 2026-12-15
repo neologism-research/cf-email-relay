@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "email-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+  },
+  // Native Cloudflare Email Sending binding (no Cloudflare API token needed at runtime).
+  "send_email": [
+    {
+      "name": "EMAIL",
+    },
+  ],
+  // Uncomment to bind a custom domain on the `neologism` Cloudflare account:
+  // "routes": [
+  //   {
+  //     "pattern": "mail-relay.neologism.cc",
+  //     "custom_domain": true,
+  //   },
+  // ],
+  //
+  // Uncomment after creating a Cloudflare Email Service event-subscription Queue:
+  // "queues": {
+  //   "consumers": [
+  //     {
+  //       "queue": "email-relay-events",
+  //       "max_batch_size": 25,
+  //       "max_batch_timeout": 5,
+  //       "max_retries": 5,
+  //     },
+  //   ],
+  // },
+}

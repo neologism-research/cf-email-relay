@@ -1,0 +1,3 @@
+# Copy to `.dev.vars` for local `wrangler dev` testing.
+# In production, set via: `bunx wrangler secret put RELAY_CLIENTS_JSON`
+RELAY_CLIENTS_JSON='[{"id":"s7y","token":"dev-s7y-token-change-me","allowedFrom":["noreply@s7y.ai","*@s7y.ai"],"webhookUrl":"https://api.s7y.ai/api/kernel/email/webhooks/relay","webhookSecret":"dev-webhook-secret-change-me"}]'
