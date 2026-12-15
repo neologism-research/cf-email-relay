@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "email-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+  },
+  // Optional: bind a custom domain on your Cloudflare account and set `workers_dev: false`.
+  // "routes": [
+  //   {
+  //     "pattern": "relay.example.com",
+  //     "custom_domain": true,
+  //   },
+  // ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/health", "/v1/*", "/admin/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "email-relay-db",
+      "database_id": "YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Native Cloudflare Email Sending binding (no Cloudflare API token needed at runtime).
+  "send_email": [
+    {
+      "name": "EMAIL",
+    },
+  ],
+  // Optional: attach a Cloudflare Email Service event-subscription Queue for bounce/complaint webhooks.
+  // "queues": {
+  //   "consumers": [
+  //     {
+  //       "queue": "email-relay-events",
+  //       "max_batch_size": 25,
+  //       "max_batch_timeout": 5,
+  //       "max_retries": 5,
+  //     },
+  //   ],
+  // },
+}

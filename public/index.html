@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>email-relay</title>
+    <style>
+      :root {
+        --bg: #0b0c0e;
+        --surface: #121418;
+        --surface-2: #181b21;
+        --border: #262a33;
+        --text: #eef0f4;
+        --muted: #8b93a1;
+        --accent: #e5e7eb;
+        --accent-text: #0b0c0e;
+        --ok: #22c55e;
+        --err: #ef4444;
+        --warn: #f59e0b;
+        --radius: 8px;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .brand span {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .card h2 {
+        margin: 0 0 14px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex: 1;
+        min-width: 180px;
+      }
+      label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      input,
+      select,
+      textarea {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #4b5563;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+      button:hover {
+        background: #222630;
+        border-color: #3a404d;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      button.primary:hover {
+        background: #ffffff;
+      }
+      button.danger {
+        color: #fca5a5;
+        border-color: #4c1d24;
+      }
+      button.danger:hover {
+        background: #2b1216;
+      }
+      button.sm {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+      .tab {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--muted);
+      }
+      .tab.active {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--text);
+      }
+      .banner {
+        background: #0f2419;
+        border: 1px solid #1d4d32;
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin-bottom: 18px;
+      }
+      .banner pre {
+        margin: 8px 0 0;
+        padding: 10px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 12px;
+        overflow-x: auto;
+      }
+      .alert {
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+      .alert.err {
+        background: #2a1215;
+        border: 1px solid #5c1f27;
+        color: #fecaca;
+      }
+      .alert.ok {
+        background: #0f2419;
+        border: 1px solid #1d4d32;
+        color: #bbf7d0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .mono {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-family: var(--mono);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        margin: 0 4px 4px 0;
+      }
+      .pill.ok {
+        color: #86efac;
+        border-color: #1d4d32;
+        background: #0f2419;
+      }
+      .pill.err {
+        color: #fca5a5;
+        border-color: #5c1f27;
+        background: #2a1215;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .login-box {
+        max-width: 420px;
+        margin: 80px auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Login View -->
+      <div id="login-view" class="card login-box">
+        <h2>email-relay Admin</h2>
+        <p class="muted" style="margin: 0 0 14px; font-size: 13px">
+          Enter your Worker <code>ADMIN_TOKEN</code> to manage clients, domains, and delivery logs.
+        </p>
+        <div id="login-error" class="alert err hidden"></div>
+        <form id="login-form" class="row" style="flex-direction: column; align-items: stretch">
+          <div class="field">
+            <label for="admin-token-input">Admin token</label>
+            <input
+              id="admin-token-input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Paste ADMIN_TOKEN"
+              required
+            />
+          </div>
+          <button type="submit" class="primary">Sign in</button>
+        </form>
+      </div>
+
+      <!-- App View -->
+      <div id="app-view" class="hidden">
+        <header>
+          <div class="brand">
+            <h1>email-relay</h1>
+            <span id="origin-label"></span>
+          </div>
+          <div class="actions">
+            <button id="refresh-btn" class="sm">Refresh</button>
+            <button id="logout-btn" class="sm">Sign out</button>
+          </div>
+        </header>
+
+        <div id="toast" class="alert hidden"></div>
+
+        <div id="secret-banner" class="banner hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+            <strong>Copy this client token now — it won't be shown again.</strong>
+            <div class="actions">
+              <button id="copy-env-btn" class="sm primary">Copy .env snippet</button>
+              <button id="dismiss-banner-btn" class="sm">Dismiss</button>
+            </div>
+          </div>
+          <pre id="secret-env-snippet"></pre>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="clients">Clients</button>
+          <button class="tab" data-tab="test">Test send</button>
+          <button class="tab" data-tab="logs">Delivery logs</button>
+        </div>
+
+        <!-- Clients Tab -->
+        <section id="tab-clients">
+          <div class="card">
+            <h2>Add client</h2>
+            <form id="create-client-form" class="row">
+              <div class="field" style="max-width: 160px">
+                <label for="c-id">Client ID</label>
+                <input id="c-id" placeholder="my-app" required pattern="[a-z0-9][a-z0-9_-]{1,39}" />
+              </div>
+              <div class="field" style="max-width: 190px">
+                <label for="c-name">Display name</label>
+                <input id="c-name" placeholder="My App" required />
+              </div>
+              <div class="field">
+                <label for="c-from">Allowed From (comma-separated)</label>
+                <input id="c-from" placeholder="noreply@example.com, *@example.com" required />
+              </div>
+              <div class="field">
+                <label for="c-webhook">Webhook URL (optional)</label>
+                <input id="c-webhook" placeholder="https://api.example.com/webhooks/email" />
+              </div>
+              <button type="submit" class="primary">Create client</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Registered clients</h2>
+            <div style="overflow-x: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Token</th>
+                    <th>Allowed From</th>
+                    <th>Webhook</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="clients-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Test Send Tab -->
+        <section id="tab-test" class="hidden">
+          <div class="card">
+            <h2>Send a test email</h2>
+            <form id="test-send-form" style="display: flex; flex-direction: column; gap: 12px">
+              <div class="row">
+                <div class="field">
+                  <label for="t-client">Client</label>
+                  <select id="t-client" required></select>
+                </div>
+                <div class="field">
+                  <label for="t-from">From</label>
+                  <input id="t-from" type="email" placeholder="noreply@example.com" required />
+                </div>
+                <div class="field">
+                  <label for="t-to">To</label>
+                  <input id="t-to" type="email" placeholder="you@example.com" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="t-subject">Subject</label>
+                <input id="t-subject" value="Test email from email-relay" required />
+              </div>
+              <div class="field">
+                <label for="t-text">Body (plain text)</label>
+                <textarea id="t-text" rows="4">Hello from email-relay!</textarea>
+              </div>
+              <div>
+                <button type="submit" class="primary">Send test email</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Logs Tab -->
+        <section id="tab-logs" class="hidden">
+          <div class="card">
+            <h2>Recent delivery logs</h2>
+            <div style="overflow-x: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Client</th>
+                    <th>From → To</th>
+                    <th>Subject</th>
+                    <th>Status / Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "email_relay_admin_token";
+      let adminToken = sessionStorage.getItem(STORAGE_KEY) || "";
+      let clientsCache = [];
+
+      const $ = (id) => document.getElementById(id);
+      $("origin-label").textContent = location.origin;
+
+      function esc(str) {
+        return String(str ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function showToast(msg, kind = "ok") {
+        const el = $("toast");
+        el.textContent = msg;
+        el.className = `alert ${kind}`;
+        el.classList.remove("hidden");
+        setTimeout(() => el.classList.add("hidden"), 4500);
+      }
+
+      async function api(path, opts = {}) {
+        const res = await fetch(path, {
+          ...opts,
+          headers: {
+            authorization: `Bearer ${adminToken}`,
+            ...(opts.body ? { "content-type": "application/json" } : {}),
+            ...(opts.headers || {}),
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function showSecretBanner(client, token) {
+        const lines = [
+          `EMAIL_TRANSPORT=relay`,
+          `EMAIL_RELAY_URL=${location.origin}`,
+          `EMAIL_RELAY_TOKEN=${token}`,
+        ];
+        if (client.webhookSecret) {
+          lines.push(`EMAIL_WEBHOOK_SECRET=${client.webhookSecret}`);
+        }
+        $("secret-env-snippet").textContent = lines.join("\n");
+        $("secret-banner").classList.remove("hidden");
+      }
+
+      $("copy-env-btn").addEventListener("click", async () => {
+        await navigator.clipboard.writeText($("secret-env-snippet").textContent);
+        showToast("Copied .env snippet to clipboard");
+      });
+
+      $("dismiss-banner-btn").addEventListener("click", () => {
+        $("secret-banner").classList.add("hidden");
+      });
+
+      async function loadAll() {
+        const [{ clients }, { logs }] = await Promise.all([
+          api("/admin/api/clients"),
+          api("/admin/api/logs?limit=50"),
+        ]);
+        clientsCache = clients;
+        renderClients(clients);
+        renderTestClientSelect(clients);
+        renderLogs(logs);
+      }
+
+      function renderClients(clients) {
+        const tbody = $("clients-tbody");
+        if (!clients.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" class="muted">No clients yet. Add one above to mint a token.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = clients
+          .map(
+            (c) => `
+          <tr>
+            <td>
+              <strong>${esc(c.name)}</strong><br />
+              <span class="mono muted">${esc(c.id)}</span>
+            </td>
+            <td class="mono muted">${esc(c.tokenPrefix)}…</td>
+            <td>${c.allowedFrom.map((a) => `<span class="pill">${esc(a)}</span>`).join("")}</td>
+            <td>
+              ${
+                c.webhookUrl
+                  ? `<div class="mono" style="word-break:break-all">${esc(c.webhookUrl)}</div>` +
+                    (c.webhookSecret
+                      ? `<div class="mono muted" style="font-size:11px">secret: ${esc(c.webhookSecret)}</div>`
+                      : "")
+                  : '<span class="muted">—</span>'
+              }
+            </td>
+            <td>
+              <span class="pill ${c.enabled ? "ok" : "err"}">${c.enabled ? "enabled" : "disabled"}</span>
+            </td>
+            <td>
+              <div class="actions">
+                <button class="sm" data-act="toggle" data-id="${esc(c.id)}">${c.enabled ? "Disable" : "Enable"}</button>
+                <button class="sm" data-act="rotate" data-id="${esc(c.id)}">Rotate token</button>
+                <button class="sm danger" data-act="delete" data-id="${esc(c.id)}">Delete</button>
+              </div>
+            </td>
+          </tr>`,
+          )
+          .join("");
+      }
+
+      function renderTestClientSelect(clients) {
+        const sel = $("t-client");
+        sel.innerHTML = clients
+          .map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.id)})</option>`)
+          .join("");
+        if (clients[0] && !$("t-from").value) {
+          const firstRule = clients[0].allowedFrom[0] || "";
+          $("t-from").value = firstRule.startsWith("*@")
+            ? `noreply@${firstRule.slice(2)}`
+            : firstRule;
+        }
+      }
+
+      function renderLogs(logs) {
+        const tbody = $("logs-tbody");
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="muted">No sends recorded yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs
+          .map(
+            (l) => `
+          <tr>
+            <td class="mono muted">${esc(new Date(l.createdAt).toLocaleString())}</td>
+            <td class="mono">${esc(l.clientId)}</td>
+            <td class="mono">
+              ${esc(l.fromAddress)}<br />
+              <span class="muted">→ ${esc(l.toAddresses.join(", "))}</span>
+            </td>
+            <td>${esc(l.subject)}</td>
+            <td>
+              <span class="pill ${l.status === "sent" ? "ok" : "err"}">${esc(l.status)}</span>
+              <div class="mono muted" style="font-size:11px;word-break:break-all">
+                ${esc(l.messageId || l.error || "")}
+              </div>
+            </td>
+          </tr>`,
+          )
+          .join("");
+      }
+
+      $("clients-tbody").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const { act, id } = btn.dataset;
+        const client = clientsCache.find((c) => c.id === id);
+        if (!client) return;
+
+        try {
+          if (act === "toggle") {
+            await api(`/admin/api/clients/${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ enabled: !client.enabled }),
+            });
+            showToast(`Client "${id}" ${client.enabled ? "disabled" : "enabled"}`);
+          } else if (act === "rotate") {
+            if (!confirm(`Rotate bearer token for "${id}"? The old token stops working immediately.`))
+              return;
+            const res = await api(`/admin/api/clients/${encodeURIComponent(id)}/rotate-token`, {
+              method: "POST",
+            });
+            showSecretBanner(res.client, res.token);
+            showToast(`Rotated token for "${id}"`);
+          } else if (act === "delete") {
+            if (!confirm(`Delete client "${id}" permanently?`)) return;
+            await api(`/admin/api/clients/${encodeURIComponent(id)}`, { method: "DELETE" });
+            showToast(`Deleted client "${id}"`);
+          }
+          await loadAll();
+        } catch (err) {
+          showToast(err.message, "err");
+        }
+      });
+
+      $("create-client-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const allowedFrom = $("c-from")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const res = await api("/admin/api/clients", {
+            method: "POST",
+            body: JSON.stringify({
+              id: $("c-id").value.trim(),
+              name: $("c-name").value.trim(),
+              allowedFrom,
+              webhookUrl: $("c-webhook").value.trim() || undefined,
+            }),
+          });
+          e.target.reset();
+          showSecretBanner(res.client, res.token);
+          showToast(`Created client "${res.client.id}"`);
+          await loadAll();
+        } catch (err) {
+          showToast(err.message, "err");
+        }
+      });
+
+      $("test-send-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await api("/admin/api/test-send", {
+            method: "POST",
+            body: JSON.stringify({
+              clientId: $("t-client").value,
+              from: $("t-from").value.trim(),
+              to: $("t-to").value.trim(),
+              subject: $("t-subject").value.trim(),
+              text: $("t-text").value,
+            }),
+          });
+          showToast(`Sent! Message ID: ${res.messageId}`);
+          await loadAll();
+        } catch (err) {
+          showToast(err.message, "err");
+          await loadAll().catch(() => {});
+        }
+      });
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const tab = btn.dataset.tab;
+          ["clients", "test", "logs"].forEach((t) => {
+            $(`tab-${t}`).classList.toggle("hidden", t !== tab);
+          });
+        });
+      });
+
+      $("refresh-btn").addEventListener("click", () => loadAll().catch((e) => showToast(e.message, "err")));
+
+      $("logout-btn").addEventListener("click", () => {
+        adminToken = "";
+        sessionStorage.removeItem(STORAGE_KEY);
+        $("app-view").classList.add("hidden");
+        $("login-view").classList.remove("hidden");
+      });
+
+      async function enterApp() {
+        await api("/admin/api/me");
+        $("login-view").classList.add("hidden");
+        $("app-view").classList.remove("hidden");
+        await loadAll();
+      }
+
+      $("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("login-error").classList.add("hidden");
+        adminToken = $("admin-token-input").value.trim();
+        try {
+          await enterApp();
+          sessionStorage.setItem(STORAGE_KEY, adminToken);
+          $("admin-token-input").value = "";
+        } catch (err) {
+          adminToken = "";
+          $("login-error").textContent = err.message;
+          $("login-error").classList.remove("hidden");
+        }
+      });
+
+      if (adminToken) {
+        enterApp().catch(() => {
+          adminToken = "";
+          sessionStorage.removeItem(STORAGE_KEY);
+        });
+      }
+    </script>
+  </body>
+</html>
