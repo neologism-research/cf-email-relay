@@ -28,7 +28,7 @@
   </g>
 
   <!-- Title & tagline -->
-  <text x="198" y="138" fill="#F3F5F8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="48" font-weight="700" letter-spacing="-0.03em">email-relay</text>
+  <text x="198" y="138" fill="#F3F5F8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="48" font-weight="700" letter-spacing="-0.03em">cf-email-relay</text>
   <text x="198" y="176" fill="#9BA4B5" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="20" font-weight="400">Tiny Cloudflare Worker transactional email relay with a D1-backed Admin UI</text>
 
   <!-- Feature pills -->

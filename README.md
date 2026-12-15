@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="email-relay banner" width="100%" />
+  <img src="./assets/banner.svg" alt="cf-email-relay banner" width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/neologism-research/email-relay/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="MIT License" /></a>
+  <a href="https://github.com/neologism-research/cf-email-relay/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-F6821F?style=flat&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers + D1" />
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/dependencies-0-22C55E?style=flat" alt="Zero Dependencies" />
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/neologism-research/email-relay">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/neologism-research/cf-email-relay">
     <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" />
   </a>
 </p>
@@ -54,7 +54,7 @@ Cloudflare Email Events Queue ──▶ queue() handler ──▶ Signed HMAC-SH
 Click **Deploy to Cloudflare** above. Cloudflare automatically forks the repo, provisions a new D1 database, runs `migrations/0001_init.sql`, and deploys the Worker.
 
 After deploy:
-1. Add the `ADMIN_TOKEN` secret in **Workers & Pages → email-relay → Settings → Variables and Secrets**.
+1. Add the `ADMIN_TOKEN` secret in **Workers & Pages → cf-email-relay → Settings → Variables and Secrets**.
 2. Onboard your sending domain(s) under **Compute → Email Service → Email Sending**.
 3. Open your Worker URL, sign in with `ADMIN_TOKEN`, create a client, and copy its `.env` snippet.
 
@@ -62,8 +62,8 @@ After deploy:
 
 1. **Clone and install:**
    ```bash
-   git clone https://github.com/neologism-research/email-relay.git
-   cd email-relay
+   git clone https://github.com/neologism-research/cf-email-relay.git
+   cd cf-email-relay
    bun install
    ```
 
